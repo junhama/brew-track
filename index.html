@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4B2E2A">
+  <meta name="description" content="コーヒー・紅茶の抽出レシピを記録・管理できるPWA。水温・抽出時間・挽き目などのパラメータを保存し、テイスティングノートをつけて最高の一杯を再現できるようサポートする。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Brew Track - コーヒー・紅茶抽出記録</title>
+</head>
+<body>
+  <a href="#main" class="skip-link">メインコンテンツへスキップ</a>
+
+  <header id="header">
+    <div class="header-content">
+      <h1 class="logo">☕ Brew Track</h1>
+      <p class="tagline">抽出レシピを記録・管理・再現</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="tab-container">
+      <button class="tab-btn active" data-tab="recipes">📋 レシピ一覧</button>
+      <button class="tab-btn" data-tab="add">➕ レシピ追加</button>
+      <button class="tab-btn" data-tab="timer">⏱️ タイマー</button>
+    </div>
+
+    <div id="tab-content">
+      <!-- Recipes Tab -->
+      <div id="tab-recipes" class="tab-pane active">
+        <div class="recipes-header">
+          <h2>マイレシピ</h2>
+          <input type="text" id="recipeSearch" placeholder="レシピを検索..." class="search-input">
+          <button id="btnClearSearch" class="icon-btn" aria-label="検索をクリア">✕</button>
+        </div>
+        <div id="recipesList" class="recipes-list">
+          <p class="empty-state">レシピがありません。"レシピ追加"タブから最初のレシピを作成してください。</p>
+        </div>
+      </div>
+
+      <!-- Add Recipe Tab -->
+      <div id="tab-add" class="tab-pane">
+        <form id="recipeForm">
+          <h2>レシピ詳細</h2>
+          <div class="form-group">
+            <label for="recipeName">レシピ名</label>
+            <input type="text" id="recipeName" required placeholder="例: エチオピア・イルガチェフェ">
+          </div>
+          <div class="form-group">
+            <label for="brewMethod">抽出方法</label>
+            <select id="brewMethod">
+              <option value="pour_over">ペーパードリップ</option>
+              <option value="french_press">フレンチプレス</option>
+              <option value="espresso">エスプレッソ</option>
+              <option value="aeropress">エアロプレス</option>
+              <option value="cold_brew">コールドブリュー</option>
+              <option value="tea">ティー</option>
+              <option value="other">その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="coffeeAmount">コーヒー量 (g)</label>
+            <input type="number" id="coffeeAmount" min="1" step="0.1" placeholder="例: 18">
+          </div>
+          <div class="form-group">
+            <label for="waterAmount">水量 (ml)</label>
+            <input type="number" id="waterAmount" min="1" placeholder="例: 300">
+          </div>
+          <div class="form-group">
+            <label for="waterTemp">水温 (°C)</label>
+            <input type="number" id="waterTemp" min="0" max="100" placeholder="例: 93">
+          </div>
+          <div class="form-group">
+            <label for="grindSize">挽き目</label>
+            <select id="grindSize">
+              <option value="extra_fine">極細挽き</option>
+              <option value="fine">細挽き</option>
+              <option value="medium_fine">中細挽き</option>
+              <option value="medium">中挽き</option>
+              <option value="medium_coarse">中粗挽き</option>
+              <option value="coarse">粗挽き</option>
+              <option value="extra_coarse">極粗挽き</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="brewTime">抽出時間 (秒)</label>
+            <input type="number" id="brewTime" min="0" placeholder="例: 120">
+          </div>
+          <div class="form-group">
+            <label for="notes">テイスティングノート</label>
+            <textarea id="notes" rows="4" placeholder="酸味・苦味・甘味・香りなどを記録..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="isFavorite">
+              <span class="toggle-slider"></span>
+              お気に入りに登録
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">💾 保存</button>
+            <button type="button" class="secondary-btn" id="btnCancelEdit">キャンセル</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Timer Tab -->
+      <div id="tab-timer" class="tab-pane">
+        <div class="timer-container">
+          <h2>抽出タイマー</h2>
+          <div id="timerDisplay" class="timer-display">00:00</div>
+          <div class="timer-controls">
+            <button id="btnStartTimer" class="primary-btn">▶️ スタート</button>
+            <button id="btnPauseTimer" class="secondary-btn">⏸️ ポーズ</button>
+            <button id="btnResetTimer" class="secondary-btn">🔄 リセット</button>
+          </div>
+          <div class="timer-settings">
+            <label for="timerMinutes">分:</label>
+            <input type="number" id="timerMinutes" min="0" value="0">
+            <label for="timerSeconds">秒:</label>
+            <input type="number" id="timerSeconds" min="0" max="59" value="0">
+          </div>
+          <p class="timer-hint">タイマーが終了すると通知が表示されます（ブラウザの通知許可が必要）。</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>☕ Brew Track | 抽出レシピを記録・管理・再現</p>
+    <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <a href="https://ko-fi.com/junhama" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none">☕ Ko-fi</a>
+      <a href="https://buymeacoffee.com/junhama" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none">☕ Buy Me a Coffee</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
